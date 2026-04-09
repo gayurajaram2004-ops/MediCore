@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Appointments — MediCore HMS{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Appointments</h1>
+    <p class="text-muted mb-0" style="font-size:13px;">Manage patient appointments and schedules</p>
+  </div>
+  <a href="{{ url_for('new_appointment') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-calendar-plus me-1"></i>Book Appointment
+  </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="GET" class="d-flex gap-2 flex-wrap align-items-center">
+      <select name="status" class="form-select form-select-sm" style="width:160px;">
+        <option value="">All Statuses</option>
+        {% for s in ['scheduled','confirmed','in_progress','completed','cancelled','no_show'] %}
+        <option {% if status_filter == s %}selected{% endif %} value="{{ s }}">{{ s.replace('_',' ').title() }}</option>
+        {% endfor %}
+      </select>
+      <input type="date" name="date" class="form-control form-control-sm" style="width:150px;" value="{{ date_filter }}"/>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="{{ url_for('appointments') }}" class="btn btn-outline-secondary btn-sm">Clear</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if appointments %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th style="padding:12px 16px;">Appointment ID</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Date & Time</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+          <tr>
+            <td style="padding:12px 16px;"><code style="background:#f0f4ff;color:#1a56db;padding:3px 8px;border-radius:5px;font-size:11.5px;">{{ a.appointment_id }}</code></td>
+            <td>
+              <a href="{{ url_for('patient_detail', patient_id=a.patient.id) }}" style="color:#1e293b;text-decoration:none;font-weight:600;font-size:13.5px;">
+                {{ a.patient.full_name }}
+              </a>
+              <div style="font-size:11px;color:#94a3b8;">{{ a.patient.patient_id }}</div>
+            </td>
+            <td style="font-size:13px;">
+              <div style="font-weight:500;">Dr. {{ a.doctor.full_name }}</div>
+              <div style="font-size:11.5px;color:#94a3b8;">{{ a.doctor.specialization or '' }}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;font-size:13px;">{{ a.appointment_date.strftime('%d %b %Y') }}</div>
+              <div style="font-size:12px;color:#64748b;">{{ a.appointment_time.strftime('%H:%M') }}</div>
+            </td>
+            <td style="font-size:12.5px;color:#64748b;">{{ a.appointment_type.title() }}</td>
+            <td><span class="badge badge-status-{{ a.status }}">{{ a.status.replace('_',' ').title() }}</span></td>
+            <td>
+              <div class="d-flex gap-1">
+                <form method="POST" action="{{ url_for('update_appointment_status', apt_id=a.id) }}" class="d-inline">
+                  <select name="status" class="form-select form-select-sm" style="width:130px;font-size:12px;" onchange="this.form.submit()">
+                    <option value="">Change status</option>
+                    {% for s in ['scheduled','confirmed','in_progress','completed','cancelled','no_show'] %}
+                    <option value="{{ s }}">{{ s.replace('_',' ').title() }}</option>
+                    {% endfor %}
+                  </select>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pagination.pages > 1 %}
+    <div class="d-flex align-items-center justify-content-between px-4 py-3" style="border-top:1px solid #e2e8f0;">
+      <div style="font-size:13px;color:#64748b;">
+        Page {{ pagination.page }} of {{ pagination.pages }}
+      </div>
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          {% if pagination.has_prev %}
+          <li class="page-item"><a class="page-link" href="{{ url_for('appointments', page=pagination.prev_num, status=status_filter, date=date_filter) }}">Previous</a></li>
+          {% endif %}
+          {% if pagination.has_next %}
+          <li class="page-item"><a class="page-link" href="{{ url_for('appointments', page=pagination.next_num, status=status_filter, date=date_filter) }}">Next</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-calendar-x"></i>
+      <h5 style="font-weight:700;margin-bottom:6px;">No appointments found</h5>
+      <p>Book your first appointment to get started</p>
+      <a href="{{ url_for('new_appointment') }}" class="btn btn-primary btn-sm mt-2">
+        <i class="bi bi-calendar-plus me-1"></i>Book Appointment
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

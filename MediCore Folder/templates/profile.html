@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Profile — MediCore HMS{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Profile</h1>
+    <p class="text-muted mb-0" style="font-size:13px;">Manage your account settings</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Profile Card -->
+  <div class="col-md-4">
+    <div class="card mb-3 text-center">
+      <div class="card-body p-4">
+        <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#1a56db,#60a5fa);display:flex;align-items:center;justify-content:center;color:white;font-size:28px;font-weight:800;margin:0 auto 14px;">
+          {{ current_user.first_name[0] }}{{ current_user.last_name[0] }}
+        </div>
+        <h5 style="font-weight:800;margin-bottom:4px;">{{ current_user.full_name }}</h5>
+        <span class="badge badge-role-{{ current_user.role }}">{{ current_user.display_role }}</span>
+        <div style="margin-top:12px;font-size:13px;color:#64748b;" class="d-flex flex-column gap-1">
+          <div><i class="bi bi-envelope me-2"></i>{{ current_user.email }}</div>
+          {% if current_user.phone %}<div><i class="bi bi-telephone me-2"></i>{{ current_user.phone }}</div>{% endif %}
+          {% if current_user.department %}<div><i class="bi bi-building me-2"></i>{{ current_user.department }}</div>{% endif %}
+          {% if current_user.specialization %}<div><i class="bi bi-award me-2"></i>{{ current_user.specialization }}</div>{% endif %}
+        </div>
+      </div>
+      <div style="padding:12px 20px;border-top:1px solid #f1f5f9;background:#fafafa;">
+        <div style="font-size:12px;color:#94a3b8;">Employee ID</div>
+        <div style="font-size:13px;font-weight:700;color:#1a56db;">{{ current_user.employee_id }}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:10px;">Hospital</div>
+        <div style="font-weight:700;font-size:14px;">{{ current_user.hospital.name }}</div>
+        <div style="font-size:12.5px;color:#64748b;margin-top:2px;">{{ current_user.hospital.hospital_id }}</div>
+        {% if current_user.last_login %}
+        <div style="font-size:12px;color:#94a3b8;margin-top:12px;">
+          <i class="bi bi-clock me-1"></i>Last login: {{ current_user.last_login.strftime('%d %b %Y, %H:%M') }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Form -->
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <strong style="font-size:14px;"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Profile</strong>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('profile') }}">
+          <div class="form-section">
+            <div class="form-section-title">Personal Information</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">First Name</label>
+                <input type="text" name="first_name" class="form-control" value="{{ current_user.first_name }}" required/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Last Name</label>
+                <input type="text" name="last_name" class="form-control" value="{{ current_user.last_name }}" required/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="tel" name="phone" class="form-control" value="{{ current_user.phone or '' }}"/>
+              </div>
+              {% if current_user.role == 'doctor' %}
+              <div class="col-md-6">
+                <label class="form-label">Specialization</label>
+                <input type="text" name="specialization" class="form-control" value="{{ current_user.specialization or '' }}"/>
+              </div>
+              {% endif %}
+              <div class="col-md-6">
+                <label class="form-label">Department</label>
+                <input type="text" name="department" class="form-control" value="{{ current_user.department or '' }}"/>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Change Password <span style="font-size:11px;color:#94a3b8;font-weight:400;">(leave blank to keep current)</span></div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Current Password</label>
+                <input type="password" name="current_password" class="form-control"/>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">New Password</label>
+                <input type="password" name="new_password" class="form-control" minlength="8"/>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle me-1"></i>Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Permissions Card -->
+    <div class="card mt-3">
+      <div class="card-header">
+        <strong style="font-size:14px;"><i class="bi bi-shield-check me-2 text-success"></i>Your Permissions</strong>
+      </div>
+      <div class="card-body">
+        {% set perms = {
+          'admin': ['Full system access', 'Manage staff', 'View all records', 'Configure settings', 'All patient operations', 'All billing operations'],
+          'doctor': ['View patients', 'Create/edit medical records', 'Manage appointments', 'Create prescriptions', 'View billing'],
+          'nurse': ['View patients', 'View appointments', 'Update vitals', 'Create clinical notes'],
+          'receptionist': ['Register patients', 'Book appointments', 'View patients', 'Process billing'],
+          'facilitator': ['View reports', 'View patients', 'View appointments', 'Manage resources'],
+          'it_support': ['View system information', 'Manage user accounts']
+        } %}
+        {% for perm in perms.get(current_user.role, []) %}
+        <span style="display:inline-flex;align-items:center;gap:4px;margin:3px;background:#dcfce7;color:#15803d;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;">
+          <i class="bi bi-check2"></i>{{ perm }}
+        </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

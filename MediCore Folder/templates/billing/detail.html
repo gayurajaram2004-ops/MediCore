@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Bill {{ bill.bill_id }} — MediCore HMS{% endblock %}
+{% block page_title %}Invoice{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Invoice</h1>
+    <p class="text-muted mb-0" style="font-size:13px;">
+      <code style="background:#f0f4ff;color:#1a56db;padding:2px 8px;border-radius:5px;">{{ bill.bill_id }}</code>
+      <span class="ms-2"><span class="badge badge-status-{{ bill.status }}">{{ bill.status.title() }}</span></span>
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-printer me-1"></i>Print
+    </button>
+    <a href="{{ url_for('billing') }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <!-- Invoice Card -->
+    <div class="card" id="invoiceCard">
+      <div class="card-body p-4">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-start mb-4">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <div style="width:40px;height:40px;background:linear-gradient(135deg,#1a56db,#60a5fa);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:800;">M</div>
+              <div>
+                <div style="font-weight:800;font-size:16px;">{{ current_user.hospital.name }}</div>
+                <div style="font-size:12px;color:#64748b;">{{ current_user.hospital.address or '' }}{% if current_user.hospital.city %}, {{ current_user.hospital.city }}{% endif %}</div>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:22px;font-weight:800;color:#1a56db;">INVOICE</div>
+            <div style="font-size:13px;color:#64748b;">{{ bill.bill_id }}</div>
+            <div style="font-size:12px;color:#94a3b8;">Date: {{ bill.bill_date.strftime('%d %b %Y') }}</div>
+            {% if bill.due_date %}
+            <div style="font-size:12px;color:#94a3b8;">Due: {{ bill.due_date.strftime('%d %b %Y') }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <hr style="border-color:#f1f5f9;"/>
+
+        <!-- Bill To -->
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div style="font-size:11px;text-transform:uppercase;color:#94a3b8;font-weight:700;margin-bottom:6px;">Bill To</div>
+            <div style="font-weight:700;font-size:15px;">{{ bill.patient.full_name }}</div>
+            <div style="font-size:13px;color:#64748b;">{{ bill.patient.patient_id }}</div>
+            {% if bill.patient.phone %}<div style="font-size:13px;color:#64748b;">{{ bill.patient.phone }}</div>{% endif %}
+            {% if bill.patient.email %}<div style="font-size:13px;color:#64748b;">{{ bill.patient.email }}</div>{% endif %}
+          </div>
+          <div class="col-md-6" style="text-align:right;">
+            <div style="font-size:11px;text-transform:uppercase;color:#94a3b8;font-weight:700;margin-bottom:6px;">Payment Info</div>
+            <div style="font-size:13px;">Method: {{ bill.payment_method or '—' }}</div>
+            <div style="font-size:13px;">Paid: ₹{{ "{:,.2f}".format(bill.amount_paid) }}</div>
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <table class="table mb-0" style="font-size:13.5px;">
+          <thead>
+            <tr style="background:#f8fafc;">
+              <th style="padding:10px 12px;font-size:12px;">#</th>
+              <th style="font-size:12px;">Description</th>
+              <th style="font-size:12px;text-align:center;width:60px;">Qty</th>
+              <th style="font-size:12px;text-align:right;width:100px;">Rate (₹)</th>
+              <th style="font-size:12px;text-align:right;width:110px;">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for i, item in items|enumerate %}
+            <tr>
+              <td style="padding:10px 12px;color:#94a3b8;">{{ i+1 }}</td>
+              <td style="font-weight:500;">{{ item.desc }}</td>
+              <td style="text-align:center;">{{ item.qty }}</td>
+              <td style="text-align:right;">{{ "{:,.2f}".format(item.rate) }}</td>
+              <td style="text-align:right;font-weight:600;">{{ "{:,.2f}".format(item.amount) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <hr style="border-color:#f1f5f9;margin:0;"/>
+
+        <!-- Totals -->
+        <div class="d-flex justify-content-end mt-3">
+          <div style="width:260px;">
+            <div class="d-flex justify-content-between py-1">
+              <span style="font-size:13.5px;color:#64748b;">Subtotal</span>
+              <span style="font-weight:600;">₹{{ "{:,.2f}".format(bill.subtotal) }}</span>
+            </div>
+            {% if bill.discount > 0 %}
+            <div class="d-flex justify-content-between py-1">
+              <span style="font-size:13.5px;color:#0e9f6e;">Discount</span>
+              <span style="color:#0e9f6e;font-weight:600;">−₹{{ "{:,.2f}".format(bill.discount) }}</span>
+            </div>
+            {% endif %}
+            {% if bill.tax_percent > 0 %}
+            <div class="d-flex justify-content-between py-1">
+              <span style="font-size:13.5px;color:#64748b;">Tax ({{ bill.tax_percent }}%)</span>
+              <span>₹{{ "{:,.2f}".format(bill.tax_amount) }}</span>
+            </div>
+            {% endif %}
+            <div class="d-flex justify-content-between py-2" style="border-top:2px solid #1a56db;margin-top:4px;">
+              <span style="font-size:16px;font-weight:800;">Total</span>
+              <span style="font-size:18px;font-weight:800;color:#1a56db;">₹{{ "{:,.2f}".format(bill.total) }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-1">
+              <span style="font-size:13.5px;color:#0e9f6e;">Amount Paid</span>
+              <span style="font-weight:600;color:#0e9f6e;">₹{{ "{:,.2f}".format(bill.amount_paid) }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-1">
+              <span style="font-size:14px;font-weight:700;color:#b91c1c;">Balance Due</span>
+              <span style="font-size:14px;font-weight:800;color:#b91c1c;">₹{{ "{:,.2f}".format(bill.total - bill.amount_paid if bill.total > bill.amount_paid else 0) }}</span>
+            </div>
+          </div>
+        </div>
+
+        {% if bill.notes %}
+        <div style="background:#f8fafc;border-radius:8px;padding:10px 14px;margin-top:20px;font-size:13px;color:#64748b;">
+          <strong>Notes:</strong> {{ bill.notes }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Panel -->
+  <div class="col-lg-4">
+    {% if bill.status != 'paid' %}
+    <div class="card mb-3">
+      <div class="card-header" style="background:#f0fdf4;">
+        <strong style="font-size:14px;color:#065f46;"><i class="bi bi-cash-coin me-2"></i>Record Payment</strong>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('record_payment', bill_id=bill.id) }}">
+          <div class="mb-3">
+            <label class="form-label">Amount (₹)</label>
+            <input type="number" name="amount" class="form-control"
+                   value="{{ "{:.2f}".format(bill.total - bill.amount_paid) }}"
+                   min="0.01" step="0.01" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Payment Method</label>
+            <select name="payment_method" class="form-select">
+              <option value="">Select...</option>
+              <option>Cash</option>
+              <option>Card</option>
+              <option>UPI</option>
+              <option>Net Banking</option>
+              <option>Insurance</option>
+              <option>Cheque</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-check-circle me-1"></i>Record Payment
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex flex-column gap-2">
+          <div class="d-flex justify-content-between" style="font-size:13px;">
+            <span style="color:#64748b;">Bill Date</span>
+            <span style="font-weight:600;">{{ bill.bill_date.strftime('%d %b %Y') }}</span>
+          </div>
+          {% if bill.due_date %}
+          <div class="d-flex justify-content-between" style="font-size:13px;">
+            <span style="color:#64748b;">Due Date</span>
+            <span style="font-weight:600;">{{ bill.due_date.strftime('%d %b %Y') }}</span>
+          </div>
+          {% endif %}
+          <div class="d-flex justify-content-between" style="font-size:13px;">
+            <span style="color:#64748b;">Status</span>
+            <span class="badge badge-status-{{ bill.status }}">{{ bill.status.title() }}</span>
+          </div>
+          <div class="d-flex justify-content-between" style="font-size:13px;">
+            <span style="color:#64748b;">Created</span>
+            <span>{{ bill.created_at.strftime('%d %b %Y') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add enumerate filter support
+</script>
+<style>
+@media print {
+  .sidebar, .topbar, .topbar-actions, .page-header .d-flex, .col-lg-4 { display: none !important; }
+  .main-wrapper { margin-left: 0 !important; }
+  .col-lg-8 { width: 100% !important; }
+  .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+}
+</style>
+{% endblock %}

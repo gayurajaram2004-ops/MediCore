@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Medical Record — MediCore HMS{% endblock %}
+{% block page_title %}Medical Record{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Medical Record</h1>
+    <p class="text-muted mb-0" style="font-size:13px;">
+      <code style="background:#f0f4ff;color:#1a56db;padding:2px 8px;border-radius:5px;">{{ record.record_id }}</code>
+      <span class="ms-2">{{ record.visit_date.strftime('%d %B %Y') }}</span>
+    </p>
+  </div>
+  <a href="{{ url_for('patient_detail', patient_id=record.patient.id) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Patient
+  </a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <!-- Header Card -->
+    <div class="card mb-3" style="border-left: 4px solid #1a56db;">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <div style="font-size:11px;text-transform:uppercase;color:#94a3b8;font-weight:700;margin-bottom:4px;">Patient</div>
+            <div style="font-weight:700;font-size:16px;">{{ record.patient.full_name }}</div>
+            <div style="font-size:12.5px;color:#64748b;">{{ record.patient.patient_id }} · {{ record.patient.gender or 'N/A' }}, {{ record.patient.age or 'N/A' }}y</div>
+          </div>
+          <div class="col-md-6">
+            <div style="font-size:11px;text-transform:uppercase;color:#94a3b8;font-weight:700;margin-bottom:4px;">Attending Doctor</div>
+            <div style="font-weight:700;font-size:16px;">Dr. {{ record.doctor.full_name }}</div>
+            <div style="font-size:12.5px;color:#64748b;">{{ record.doctor.specialization or record.doctor.department or 'General' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if record.chief_complaint %}
+    <div class="card mb-3">
+      <div class="card-header"><strong style="font-size:13px;color:#374151;">Chief Complaint</strong></div>
+      <div class="card-body"><p style="margin:0;font-size:14px;line-height:1.65;">{{ record.chief_complaint }}</p></div>
+    </div>
+    {% endif %}
+
+    {% if record.diagnosis %}
+    <div class="card mb-3" style="border-left:4px solid #0e9f6e;">
+      <div class="card-header" style="background:#f0fdf4;"><strong style="font-size:13px;color:#065f46;"><i class="bi bi-check-circle me-2"></i>Diagnosis</strong></div>
+      <div class="card-body"><p style="margin:0;font-size:14px;line-height:1.65;">{{ record.diagnosis }}</p></div>
+    </div>
+    {% endif %}
+
+    {% if record.treatment_plan %}
+    <div class="card mb-3">
+      <div class="card-header"><strong style="font-size:13px;color:#374151;"><i class="bi bi-clipboard2-pulse me-2"></i>Treatment Plan</strong></div>
+      <div class="card-body"><p style="margin:0;font-size:14px;line-height:1.65;">{{ record.treatment_plan }}</p></div>
+    </div>
+    {% endif %}
+
+    {% if prescriptions %}
+    <div class="card mb-3">
+      <div class="card-header" style="background:#fffbeb;"><strong style="font-size:13px;color:#92400e;"><i class="bi bi-capsule me-2"></i>Prescriptions</strong></div>
+      <div class="card-body p-0">
+        <table class="table mb-0" style="font-size:13.5px;">
+          <thead>
+            <tr>
+              <th style="padding:10px 16px;">Medicine</th>
+              <th>Dosage</th>
+              <th>Frequency</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in prescriptions %}
+            <tr>
+              <td style="padding:10px 16px;font-weight:600;">{{ p.name }}</td>
+              <td>{{ p.dose or '—' }}</td>
+              <td>{{ p.frequency or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if record.lab_tests %}
+    <div class="card mb-3">
+      <div class="card-header"><strong style="font-size:13px;"><i class="bi bi-flask me-2 text-info"></i>Lab Tests</strong></div>
+      <div class="card-body"><p style="margin:0;font-size:14px;">{{ record.lab_tests }}</p></div>
+    </div>
+    {% endif %}
+
+    {% if record.notes %}
+    <div class="card mb-3">
+      <div class="card-header"><strong style="font-size:13px;">Additional Notes</strong></div>
+      <div class="card-body"><p style="margin:0;font-size:14px;line-height:1.65;">{{ record.notes }}</p></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Vitals Sidebar -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header" style="background:#fff5f5;">
+        <strong style="font-size:13px;color:#b91c1c;"><i class="bi bi-heart-pulse-fill me-2"></i>Vitals</strong>
+      </div>
+      <div class="card-body">
+        <div class="row g-2">
+          {% for label, value in [('Blood Pressure', record.bp), ('Pulse', record.pulse), ('Temperature', record.temperature), ('Weight', record.weight), ('Height', record.height)] %}
+          {% if value %}
+          <div class="col-6">
+            <div style="background:#f8fafc;border-radius:8px;padding:10px;text-align:center;">
+              <div style="font-size:10px;text-transform:uppercase;color:#94a3b8;font-weight:700;margin-bottom:4px;">{{ label }}</div>
+              <div style="font-size:15px;font-weight:700;color:#1e293b;">{{ value }}</div>
+            </div>
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        {% if record.follow_up_date %}
+        <div class="d-flex align-items-center gap-2 mb-3" style="background:#f0f9ff;border-radius:8px;padding:10px 12px;">
+          <i class="bi bi-calendar-check text-primary" style="font-size:18px;"></i>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#0369a1;text-transform:uppercase;">Follow-up</div>
+            <div style="font-size:14px;font-weight:700;">{{ record.follow_up_date.strftime('%d %b %Y') }}</div>
+          </div>
+        </div>
+        {% endif %}
+        <div style="font-size:12px;color:#94a3b8;">
+          <div>Created: {{ record.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

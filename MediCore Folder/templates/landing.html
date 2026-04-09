@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediCore HMS — Hospital Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1340a8;
+      --secondary: #0e9f6e;
+      --accent: #f59e0b;
+      --dark: #0f172a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text); background: white; overflow-x: hidden; }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 16px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226,232,240,0.8);
+      transition: all 0.3s;
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #1a56db, #60a5fa);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800; color: white;
+    }
+    .brand-name { font-size: 18px; font-weight: 800; color: var(--dark); }
+    .navbar-links { display: flex; align-items: center; gap: 32px; }
+    .navbar-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.15s; }
+    .navbar-links a:hover { color: var(--primary); }
+    .navbar-cta { display: flex; gap: 10px; }
+    .btn-outline-nav {
+      padding: 8px 20px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 14px; font-weight: 600;
+      color: var(--text); background: white; text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn-outline-nav:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary-nav {
+      padding: 8px 20px; background: var(--primary); color: white;
+      border-radius: 8px; font-size: 14px; font-weight: 600;
+      text-decoration: none; transition: all 0.15s; border: none;
+    }
+    .btn-primary-nav:hover { background: var(--primary-dark); color: white; transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 45%, #1a56db 100%);
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 20px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(96,165,250,0.15) 0%, transparent 60%),
+                  radial-gradient(ellipse at 30% 80%, rgba(14,159,110,0.1) 0%, transparent 50%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 99px;
+      padding: 6px 16px;
+      font-size: 13px; font-weight: 600; color: #93c5fd;
+      margin-bottom: 24px;
+      backdrop-filter: blur(8px);
+    }
+    .hero-title {
+      font-size: clamp(36px, 6vw, 68px);
+      font-weight: 900;
+      color: white;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .hero-title span { color: #60a5fa; }
+    .hero-desc {
+      font-size: 18px; color: rgba(255,255,255,0.7);
+      max-width: 620px; margin: 0 auto 36px;
+      line-height: 1.7;
+    }
+    .hero-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-hero-primary {
+      padding: 14px 32px;
+      background: white; color: var(--primary);
+      border-radius: 12px; font-size: 15px; font-weight: 800;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.2s; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); color: var(--primary-dark); }
+    .btn-hero-outline {
+      padding: 14px 32px;
+      background: rgba(255,255,255,0.1); color: white;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      border-radius: 12px; font-size: 15px; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.2s; backdrop-filter: blur(8px);
+    }
+    .btn-hero-outline:hover { background: rgba(255,255,255,0.18); color: white; transform: translateY(-2px); }
+
+    /* Stats bar */
+    .hero-stats {
+      display: flex; gap: 40px; justify-content: center;
+      margin-top: 60px; flex-wrap: wrap;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat-num { font-size: 28px; font-weight: 800; color: white; font-family: 'Space Grotesk', sans-serif; }
+    .hero-stat-label { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+    /* ── SECTIONS ── */
+    section { padding: 80px 20px; }
+    .section-tag {
+      display: inline-block;
+      background: #dbeafe; color: #1d4ed8;
+      padding: 4px 14px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+    .section-title { font-size: clamp(26px, 4vw, 40px); font-weight: 800; color: var(--dark); margin-bottom: 12px; font-family: 'Space Grotesk', sans-serif; }
+    .section-desc { font-size: 16px; color: var(--muted); max-width: 560px; line-height: 1.7; }
+
+    /* ── FEATURES ── */
+    .features-bg { background: #f8fafc; }
+    .feature-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      height: 100%;
+      transition: all 0.2s;
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.08); border-color: #bfdbfe; }
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 16px;
+    }
+    .fi-blue   { background: #dbeafe; color: #1d4ed8; }
+    .fi-green  { background: #d1fae5; color: #065f46; }
+    .fi-purple { background: #ede9fe; color: #5b21b6; }
+    .fi-amber  { background: #fef3c7; color: #92400e; }
+    .fi-red    { background: #fee2e2; color: #991b1b; }
+    .fi-teal   { background: #ccfbf1; color: #0f766e; }
+    .feature-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p  { font-size: 13.5px; color: var(--muted); line-height: 1.65; margin: 0; }
+
+    /* ── ROLES ── */
+    .role-card {
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      background: white;
+      transition: all 0.2s;
+    }
+    .role-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+    .role-avatar {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 12px;
+    }
+    .role-card h5 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .role-card p  { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+    .perm-tag {
+      display: inline-block;
+      font-size: 10.5px; font-weight: 600;
+      padding: 2px 8px; border-radius: 99px;
+      margin: 2px 2px 2px 0;
+    }
+
+    /* ── TECH STACK ── */
+    .tech-bg { background: var(--dark); }
+    .tech-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      transition: all 0.2s;
+      height: 100%;
+    }
+    .tech-card:hover { background: rgba(255,255,255,0.09); transform: translateY(-3px); border-color: rgba(96,165,250,0.3); }
+    .tech-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+    .tech-card h4 { color: white; font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+    .tech-card p  { color: rgba(255,255,255,0.5); font-size: 12.5px; line-height: 1.55; margin: 0; }
+    .tech-badge {
+      display: inline-block;
+      background: rgba(96,165,250,0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(96,165,250,0.2);
+      border-radius: 99px;
+      font-size: 11px; font-weight: 600;
+      padding: 2px 10px; margin-top: 8px;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .step-num {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800;
+      margin-bottom: 14px;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .step-card { padding: 24px; border-radius: 14px; background: white; border: 1px solid var(--border); height: 100%; }
+    .step-card h5 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .step-card p  { font-size: 13.5px; color: var(--muted); line-height: 1.65; margin: 0; }
+
+    /* ── CTA ── */
+    .cta-section {
+      background: linear-gradient(135deg, var(--dark) 0%, #1e3a8a 50%, var(--primary) 100%);
+      text-align: center;
+      padding: 100px 20px;
+      position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, rgba(96,165,250,0.12) 0%, transparent 70%);
+    }
+    .cta-title { font-size: clamp(28px, 4vw, 48px); font-weight: 900; color: white; margin-bottom: 16px; font-family: 'Space Grotesk', sans-serif; }
+    .cta-desc  { font-size: 17px; color: rgba(255,255,255,0.7); max-width: 520px; margin: 0 auto 36px; line-height: 1.7; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      padding: 40px 20px;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    footer p { color: rgba(255,255,255,0.3); font-size: 13px; margin: 4px 0; }
+
+    /* ── Scroll animations ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .fade-up-delay-1 { transition-delay: 0.1s; }
+    .fade-up-delay-2 { transition-delay: 0.2s; }
+    .fade-up-delay-3 { transition-delay: 0.3s; }
+    .fade-up-delay-4 { transition-delay: 0.4s; }
+    .fade-up-delay-5 { transition-delay: 0.5s; }
+    .fade-up-delay-6 { transition-delay: 0.6s; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <a href="{{ url_for('landing') }}" class="navbar-brand">
+    <div class="brand-icon">M</div>
+    <span class="brand-name">MediCore HMS</span>
+  </a>
+  <div class="navbar-links d-none d-md-flex">
+    <a href="#features">Features</a>
+    <a href="#roles">Roles</a>
+    <a href="#tech">Tech Stack</a>
+    <a href="#how">How It Works</a>
+  </div>
+  <div class="navbar-cta">
+    <a href="{{ url_for('login') }}" class="btn-outline-nav">Sign In</a>
+    <a href="{{ url_for('register') }}" class="btn-primary-nav">Register Hospital</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="hero-badge">
+      <i class="bi bi-stars"></i> Open Source · Multi-Tenant SaaS · RBAC
+    </div>
+    <h1 class="hero-title">
+      The Modern<br/><span>Hospital Management</span><br/>Platform
+    </h1>
+    <p class="hero-desc">
+      MediCore HMS is a full-featured, multi-tenant hospital management system built for the modern healthcare ecosystem — patients, staff, appointments, billing, and analytics in one place.
+    </p>
+    <div class="hero-buttons">
+      <a href="{{ url_for('register') }}" class="btn-hero-primary">
+        <i class="bi bi-building-add"></i> Register Your Hospital
+      </a>
+      <a href="{{ url_for('login') }}" class="btn-hero-outline">
+        <i class="bi bi-box-arrow-in-right"></i> Sign In
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">6</div>
+        <div class="hero-stat-label">User Roles</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">28</div>
+        <div class="hero-stat-label">API Routes</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">100%</div>
+        <div class="hero-stat-label">Tenant Isolated</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">∞</div>
+        <div class="hero-stat-label">Hospitals</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section id="features" class="features-bg">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <div class="section-tag">Core Features</div>
+      <h2 class="section-title">Everything your hospital needs</h2>
+      <p class="section-desc mx-auto">From patient registration to billing — all modules work together seamlessly in one unified platform.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4 fade-up fade-up-delay-1">
+        <div class="feature-card">
+          <div class="feature-icon fi-blue"><i class="bi bi-people-fill"></i></div>
+          <h4>Patient Registration</h4>
+          <p>Register patients with full medical history, insurance info, allergies, emergency contacts. Each patient gets a unique scoped ID per hospital.</p>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up fade-up-delay-2">
+        <div class="feature-card">
+          <div class="feature-icon fi-green"><i class="bi bi-calendar-check-fill"></i></div>
+          <h4>Appointment Booking</h4>
+          <p>Book, confirm, reschedule, and track appointments with real-time status updates. Filter by doctor, date, or status.</p>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up fade-up-delay-3">
+        <div class="feature-card">
+          <div class="feature-icon fi-purple"><i class="bi bi-journal-medical"></i></div>
+          <h4>Medical Records</h4>
+          <p>Digital visit records with diagnosis, prescriptions, vitals, lab tests, and follow-up scheduling. Full history per patient.</p>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up fade-up-delay-4">
+        <div class="feature-card">
+          <div class="feature-icon fi-amber"><i class="bi bi-receipt-cutoff"></i></div>
+          <h4>Billing System</h4>
+          <p>Generate itemised invoices, apply taxes and discounts, track payments, manage pending dues. Print-ready invoice view.</p>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up fade-up-delay-5">
+        <div class="feature-card">
+          <div class="feature-icon fi-red"><i class="bi bi-person-badge-fill"></i></div>
+          <h4>Doctor Management</h4>
+          <p>Manage doctor profiles, specializations, departments. One-click appointment booking directly from the doctor directory.</p>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up fade-up-delay-6">
+        <div class="feature-card">
+          <div class="feature-icon fi-teal"><i class="bi bi-bar-chart-fill"></i></div>
+          <h4>Reports & Analytics</h4>
+          <p>Monthly revenue charts, appointment trend analysis, patient demographics, and billing summaries with visual dashboards.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ROLES ── -->
+<section id="roles">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <div class="section-tag">Role-Based Access Control</div>
+      <h2 class="section-title">6 Roles, Tailored Dashboards</h2>
+      <p class="section-desc mx-auto">Each role has a distinct set of permissions. Staff from one hospital can never access another hospital's data.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-1">
+        <div class="role-card">
+          <div class="role-avatar" style="background:#ede9fe;color:#5b21b6;"><i class="bi bi-shield-fill-check"></i></div>
+          <h5>Admin</h5>
+          <p>Full system access. Manages all staff, settings, and hospital configuration.</p>
+          <div>
+            <span class="perm-tag" style="background:#ede9fe;color:#5b21b6;">All Access</span>
+            <span class="perm-tag" style="background:#ede9fe;color:#5b21b6;">Staff Mgmt</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-2">
+        <div class="role-card">
+          <div class="role-avatar" style="background:#dbeafe;color:#1d4ed8;"><i class="bi bi-person-badge-fill"></i></div>
+          <h5>Doctor</h5>
+          <p>View patients, create medical records, manage own appointments, write prescriptions.</p>
+          <div>
+            <span class="perm-tag" style="background:#dbeafe;color:#1d4ed8;">Records</span>
+            <span class="perm-tag" style="background:#dbeafe;color:#1d4ed8;">Prescriptions</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-3">
+        <div class="role-card">
+          <div class="role-avatar" style="background:#d1fae5;color:#065f46;"><i class="bi bi-heart-pulse-fill"></i></div>
+          <h5>Nurse</h5>
+          <p>View patients and appointments, update vitals and clinical notes.</p>
+          <div>
+            <span class="perm-tag" style="background:#d1fae5;color:#065f46;">Vitals</span>
+            <span class="perm-tag" style="background:#d1fae5;color:#065f46;">Notes</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-4">
+        <div class="role-card">
+          <div class="role-avatar" style="background:#fef9c3;color:#854d0e;"><i class="bi bi-person-lines-fill"></i></div>
+          <h5>Receptionist</h5>
+          <p>Register patients, book appointments, view schedules, process billing.</p>
+          <div>
+            <span class="perm-tag" style="background:#fef9c3;color:#854d0e;">Booking</span>
+            <span class="perm-tag" style="background:#fef9c3;color:#854d0e;">Billing</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-5">
+        <div class="role-card">
+          <div class="role-avatar" style="background:#ffe4e6;color:#9f1239;"><i class="bi bi-building-fill"></i></div>
+          <h5>Facilitator</h5>
+          <p>View reports, patient data, appointments, and manage hospital resources.</p>
+          <div>
+            <span class="perm-tag" style="background:#ffe4e6;color:#9f1239;">Reports</span>
+            <span class="perm-tag" style="background:#ffe4e6;color:#9f1239;">Resources</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-6">
+        <div class="role-card">
+          <div class="role-avatar" style="background:#f1f5f9;color:#334155;"><i class="bi bi-gear-fill"></i></div>
+          <h5>IT Support</h5>
+          <p>View system information, manage user accounts and access control.</p>
+          <div>
+            <span class="perm-tag" style="background:#f1f5f9;color:#334155;">System</span>
+            <span class="perm-tag" style="background:#f1f5f9;color:#334155;">Users</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TECH STACK ── -->
+<section id="tech" class="tech-bg">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <div class="section-tag" style="background:rgba(96,165,250,0.15);color:#60a5fa;">Technology</div>
+      <h2 class="section-title" style="color:white;">Built with modern, proven tech</h2>
+      <p class="section-desc mx-auto" style="color:rgba(255,255,255,0.5);">A carefully chosen stack that balances simplicity, performance, and scalability.</p>
+    </div>
+    <div class="row g-3 mb-4">
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-1">
+        <div class="tech-card">
+          <span class="tech-icon">🐍</span>
+          <h4>Python 3</h4>
+          <p>Core language. Clean, readable, and backed by a massive ecosystem.</p>
+          <span class="tech-badge">Backend</span>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-2">
+        <div class="tech-card">
+          <span class="tech-icon">🌶️</span>
+          <h4>Flask</h4>
+          <p>Lightweight WSGI web framework. 28 routes, blueprints-ready architecture.</p>
+          <span class="tech-badge">Web Framework</span>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-3">
+        <div class="tech-card">
+          <span class="tech-icon">🗄️</span>
+          <h4>PostgreSQL</h4>
+          <p>Production-grade relational DB. Full multi-tenant isolation via hospital_id.</p>
+          <span class="tech-badge">Database</span>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-4">
+        <div class="tech-card">
+          <span class="tech-icon">🔗</span>
+          <h4>SQLAlchemy</h4>
+          <p>Python ORM for clean database models. SQLite fallback for local dev.</p>
+          <span class="tech-badge">ORM</span>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-5">
+        <div class="tech-card">
+          <span class="tech-icon">🎨</span>
+          <h4>Bootstrap 5</h4>
+          <p>Responsive UI framework. Custom design system on top for a polished look.</p>
+          <span class="tech-badge">Frontend</span>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2 fade-up fade-up-delay-6">
+        <div class="tech-card">
+          <span class="tech-icon">🐳</span>
+          <h4>Docker</h4>
+          <p>Containerised deployment with docker-compose. One command to production.</p>
+          <span class="tech-badge">Deployment</span>
+        </div>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-3 fade-up fade-up-delay-1">
+        <div class="tech-card">
+          <span class="tech-icon">🔐</span>
+          <h4>Flask-Login</h4>
+          <p>Session-based authentication with remember-me support.</p>
+          <span class="tech-badge">Auth</span>
+        </div>
+      </div>
+      <div class="col-md-3 fade-up fade-up-delay-2">
+        <div class="tech-card">
+          <span class="tech-icon">📊</span>
+          <h4>Chart.js</h4>
+          <p>Interactive revenue, appointment trend, and demographic charts.</p>
+          <span class="tech-badge">Analytics</span>
+        </div>
+      </div>
+      <div class="col-md-3 fade-up fade-up-delay-3">
+        <div class="tech-card">
+          <span class="tech-icon">⚡</span>
+          <h4>Jinja2</h4>
+          <p>Powerful server-side templating with 21 reusable HTML templates.</p>
+          <span class="tech-badge">Templating</span>
+        </div>
+      </div>
+      <div class="col-md-3 fade-up fade-up-delay-4">
+        <div class="tech-card">
+          <span class="tech-icon">🔵</span>
+          <h4>Bootstrap Icons</h4>
+          <p>1,800+ icons for a crisp, consistent visual language throughout.</p>
+          <span class="tech-badge">Icons</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how" style="background:#f8fafc;">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <div class="section-tag">Getting Started</div>
+      <h2 class="section-title">Up and running in minutes</h2>
+      <p class="section-desc mx-auto">No complex setup. Just register your hospital and your team can start immediately.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-3 fade-up fade-up-delay-1">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h5>Register your Hospital</h5>
+          <p>Admin self-registers the hospital. Gets a unique Hospital ID (e.g. HMS-0001) and full admin access instantly.</p>
+        </div>
+      </div>
+      <div class="col-md-3 fade-up fade-up-delay-2">
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h5>Add Your Team</h5>
+          <p>Admin adds doctors, nurses, receptionists, and support staff — each with their own role-scoped dashboard.</p>
+        </div>
+      </div>
+      <div class="col-md-3 fade-up fade-up-delay-3">
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h5>Register Patients</h5>
+          <p>Receptionists register patients, book appointments, and manage the front desk — all from one screen.</p>
+        </div>
+      </div>
+      <div class="col-md-3 fade-up fade-up-delay-4">
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h5>Go Full Operations</h5>
+          <p>Doctors record visits, nurses update vitals, billing processes invoices, admin views analytics.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+  <div style="position:relative;z-index:1;">
+    <h2 class="cta-title">Ready to modernise<br/>your hospital?</h2>
+    <p class="cta-desc">Register your hospital in under 2 minutes. No credit card, no complex setup — just log in and go.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('register') }}" class="btn-hero-primary">
+        <i class="bi bi-building-add"></i> Register Your Hospital — Free
+      </a>
+      <a href="{{ url_for('login') }}" class="btn-hero-outline">
+        <i class="bi bi-box-arrow-in-right"></i> Already have an account?
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;">
+    <div style="width:32px;height:32px;background:linear-gradient(135deg,#1a56db,#60a5fa);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:15px;font-weight:800;">M</div>
+    <span style="color:white;font-size:16px;font-weight:700;">MediCore HMS</span>
+  </div>
+  <p>Built with Flask · SQLAlchemy · Bootstrap 5 · PostgreSQL · Docker</p>
+  <p style="margin-top:8px;">© 2026 MediCore HMS · All rights reserved</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Scroll animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Navbar scroll effect
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('.navbar');
+  nav.style.boxShadow = window.scrollY > 20 ? '0 4px 20px rgba(0,0,0,0.08)' : 'none';
+});
+</script>
+</body>
+</html>

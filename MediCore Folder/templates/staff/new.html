@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Add Staff — MediCore HMS{% endblock %}
+{% block page_title %}Add Staff Member{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Add Staff Member</h1>
+    <p class="text-muted mb-0" style="font-size:13px;">Create a new team member account with role-based access</p>
+  </div>
+  <a href="{{ url_for('staff') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Staff
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">
+        <strong style="font-size:14px;"><i class="bi bi-person-plus me-2 text-primary"></i>Staff Details</strong>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('new_staff') }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First Name *</label>
+              <input type="text" name="first_name" class="form-control" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name *</label>
+              <input type="text" name="last_name" class="form-control" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email Address *</label>
+              <input type="email" name="email" class="form-control" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="tel" name="phone" class="form-control"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Role *</label>
+              <select name="role" class="form-select" id="roleSelect" onchange="toggleSpecialization()" required>
+                {% for role_key, role_label in roles.items() %}
+                {% if role_key != 'admin' %}
+                <option value="{{ role_key }}">{{ role_label }}</option>
+                {% endif %}
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Department</label>
+              <input type="text" name="department" class="form-control" placeholder="e.g. Cardiology, OPD"/>
+            </div>
+            <div class="col-12" id="specializationField">
+              <label class="form-label">Specialization <span style="font-weight:400;color:#94a3b8;">(for doctors)</span></label>
+              <input type="text" name="specialization" class="form-control" placeholder="e.g. Cardiologist, Neurologist"/>
+            </div>
+
+            <div class="col-12"><hr style="border-color:#f1f5f9;"/></div>
+
+            <div class="col-md-6">
+              <label class="form-label">Password * <small class="text-muted fw-normal">(min 8 chars)</small></label>
+              <input type="password" name="password" class="form-control" minlength="8" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confirm Password *</label>
+              <input type="password" name="confirm_password" class="form-control" minlength="8"/>
+            </div>
+          </div>
+
+          <!-- Role Permissions Info -->
+          <div class="mt-4 p-3" style="background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;" id="permissionsInfo">
+            <div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:8px;">Role Permissions</div>
+            <div id="permList" style="font-size:12.5px;color:#374151;"></div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-person-check me-1"></i>Create Account
+            </button>
+            <a href="{{ url_for('staff') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const ROLE_PERMISSIONS = {
+  'doctor': ['View patients', 'Edit medical records', 'View/manage appointments', 'Create prescriptions'],
+  'nurse': ['View patients', 'View appointments', 'Edit vitals', 'Create clinical notes'],
+  'receptionist': ['Register patients', 'Book appointments', 'View patients', 'Process billing'],
+  'facilitator': ['View reports', 'View patients', 'View appointments', 'Manage resources'],
+  'it_support': ['View system info', 'Manage user access'],
+};
+
+function toggleSpecialization() {
+  const role = document.getElementById('roleSelect').value;
+  const specField = document.getElementById('specializationField');
+  specField.style.display = role === 'doctor' ? 'block' : 'none';
+  updatePermissions(role);
+}
+
+function updatePermissions(role) {
+  const perms = ROLE_PERMISSIONS[role] || [];
+  const container = document.getElementById('permList');
+  if (perms.length) {
+    container.innerHTML = perms.map(p =>
+      `<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 4px 2px 0;background:#e0f2fe;color:#0369a1;padding:3px 10px;border-radius:20px;font-size:11.5px;"><i class="bi bi-check2"></i>${p}</span>`
+    ).join('');
+  } else {
+    container.innerHTML = '<span style="color:#94a3b8;">Full admin access</span>';
+  }
+}
+
+toggleSpecialization();
+</script>
+{% endblock %}

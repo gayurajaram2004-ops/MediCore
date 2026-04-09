@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Patients — MediCore HMS{% endblock %}
+{% block page_title %}Patient Registry{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Patients</h1>
+    <p class="text-muted mb-0" style="font-size:13px;">Manage and view all registered patients</p>
+  </div>
+  {% if current_user.has_permission('register_patients') or current_user.has_permission('all') %}
+  <a href="{{ url_for('new_patient') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-person-plus me-1"></i>Register Patient
+  </a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <form method="GET" class="d-flex gap-2" style="max-width:420px;">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text" style="background:#f8fafc;border-color:#e2e8f0;"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" name="search" class="form-control" placeholder="Search by name, ID or phone..." value="{{ search }}"/>
+        <button type="submit" class="btn btn-primary btn-sm px-3">Search</button>
+      </div>
+      {% if search %}
+        <a href="{{ url_for('patients') }}" class="btn btn-outline-secondary btn-sm">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+  <div class="card-body p-0">
+    {% if patients %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th style="padding:12px 16px;">Patient</th>
+            <th>Patient ID</th>
+            <th>Age/Gender</th>
+            <th>Blood Group</th>
+            <th>Contact</th>
+            <th>Registered</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in patients %}
+          <tr>
+            <td style="padding:12px 16px;">
+              <div class="d-flex align-items-center gap-2">
+                <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1a56db,#60a5fa);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0;">{{ p.first_name[0] }}{{ p.last_name[0] }}</div>
+                <div>
+                  <div style="font-weight:600;font-size:13.5px;">{{ p.full_name }}</div>
+                  <div style="font-size:11px;color:#94a3b8;">{{ p.email or '—' }}</div>
+                </div>
+              </div>
+            </td>
+            <td><code style="background:#f0f4ff;color:#1a56db;padding:3px 8px;border-radius:5px;font-size:12px;">{{ p.patient_id }}</code></td>
+            <td style="font-size:13px;">{{ p.age or '—' }}y / {{ p.gender or '—' }}</td>
+            <td>
+              {% if p.blood_group %}
+              <span style="background:#fee2e2;color:#b91c1c;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700;">{{ p.blood_group }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td style="font-size:13px;">{{ p.phone or '—' }}</td>
+            <td style="font-size:12px;color:#64748b;">{{ p.registered_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{{ url_for('patient_detail', patient_id=p.id) }}" class="btn btn-sm btn-outline-primary" title="View">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{{ url_for('edit_patient', patient_id=p.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <a href="{{ url_for('new_appointment') }}?patient_id={{ p.id }}" class="btn btn-sm btn-outline-success" title="Book Appointment">
+                  <i class="bi bi-calendar-plus"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="d-flex align-items-center justify-content-between px-4 py-3" style="border-top:1px solid #e2e8f0;">
+      <div style="font-size:13px;color:#64748b;">
+        Showing {{ (pagination.page-1)*pagination.per_page + 1 }}–{{ pagination.page*pagination.per_page if pagination.page*pagination.per_page < pagination.total else pagination.total }} of {{ pagination.total }} patients
+      </div>
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          {% if pagination.has_prev %}
+          <li class="page-item">
+            <a class="page-link" href="{{ url_for('patients', page=pagination.prev_num, search=search) }}">Previous</a>
+          </li>
+          {% endif %}
+          {% for p_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p_num %}
+              <li class="page-item {% if p_num == pagination.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('patients', page=p_num, search=search) }}">{{ p_num }}</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+          {% endfor %}
+          {% if pagination.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="{{ url_for('patients', page=pagination.next_num, search=search) }}">Next</a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-people"></i>
+      <h5 style="font-weight:700;margin-bottom:6px;">No patients found</h5>
+      <p>{% if search %}No patients match "{{ search }}"{% else %}Register your first patient to get started{% endif %}</p>
+      {% if current_user.has_permission('register_patients') or current_user.has_permission('all') %}
+      <a href="{{ url_for('new_patient') }}" class="btn btn-primary btn-sm mt-2">
+        <i class="bi bi-person-plus me-1"></i>Register Patient
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

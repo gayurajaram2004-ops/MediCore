@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.full_name }} — MediCore HMS{% endblock %}
+{% block page_title %}Patient Detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ patient.full_name }}</h1>
+    <p class="text-muted mb-0" style="font-size:13px;">
+      <code style="background:#f0f4ff;color:#1a56db;padding:2px 8px;border-radius:5px;">{{ patient.patient_id }}</code>
+      <span class="ms-2">Registered {{ patient.registered_at.strftime('%d %b %Y') }}</span>
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('new_appointment') }}?patient_id={{ patient.id }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-calendar-plus me-1"></i>Book Appointment
+    </a>
+    <a href="{{ url_for('new_record') }}?patient_id={{ patient.id }}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-journal-plus me-1"></i>Add Record
+    </a>
+    <a href="{{ url_for('edit_patient', patient_id=patient.id) }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-pencil me-1"></i>Edit
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Patient Info Card -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-body text-center" style="padding:24px;">
+        <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#1a56db,#60a5fa);display:flex;align-items:center;justify-content:center;color:white;font-size:26px;font-weight:800;margin:0 auto 14px;">
+          {{ patient.first_name[0] }}{{ patient.last_name[0] }}
+        </div>
+        <h5 style="font-weight:800;margin-bottom:4px;">{{ patient.full_name }}</h5>
+        <div style="font-size:12.5px;color:#64748b;">{{ patient.gender or 'N/A' }} · {{ patient.age or 'N/A' }} years</div>
+        {% if patient.blood_group %}
+        <span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:700;margin-top:8px;display:inline-block;">{{ patient.blood_group }}</span>
+        {% endif %}
+      </div>
+      <div style="border-top:1px solid #f1f5f9;padding:16px 20px;">
+        <div class="d-flex flex-column gap-2" style="font-size:13px;">
+          {% if patient.phone %}
+          <div><i class="bi bi-telephone text-muted me-2"></i>{{ patient.phone }}</div>
+          {% endif %}
+          {% if patient.email %}
+          <div><i class="bi bi-envelope text-muted me-2"></i>{{ patient.email }}</div>
+          {% endif %}
+          {% if patient.address %}
+          <div><i class="bi bi-geo-alt text-muted me-2"></i>{{ patient.address }}{% if patient.city %}, {{ patient.city }}{% endif %}</div>
+          {% endif %}
+          {% if patient.dob %}
+          <div><i class="bi bi-calendar3 text-muted me-2"></i>{{ patient.dob.strftime('%d %b %Y') }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if patient.emergency_contact_name %}
+    <div class="card mb-3">
+      <div class="card-header" style="background:#fff5f5;">
+        <strong style="font-size:13px;color:#b91c1c;"><i class="bi bi-telephone-fill me-2"></i>Emergency Contact</strong>
+      </div>
+      <div class="card-body">
+        <div style="font-weight:600;font-size:13.5px;">{{ patient.emergency_contact_name }}</div>
+        <div style="font-size:13px;color:#64748b;">{{ patient.emergency_contact_phone }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if patient.allergies or patient.chronic_conditions %}
+    <div class="card">
+      <div class="card-header" style="background:#fffbeb;">
+        <strong style="font-size:13px;color:#92400e;"><i class="bi bi-exclamation-triangle-fill me-2"></i>Medical Alerts</strong>
+      </div>
+      <div class="card-body">
+        {% if patient.allergies %}
+        <div class="mb-2">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Allergies</div>
+          <div style="font-size:13px;background:#fee2e2;color:#b91c1c;padding:6px 10px;border-radius:6px;">{{ patient.allergies }}</div>
+        </div>
+        {% endif %}
+        {% if patient.chronic_conditions %}
+        <div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Conditions</div>
+          <div style="font-size:13px;background:#fef3c7;color:#92400e;padding:6px 10px;border-radius:6px;">{{ patient.chronic_conditions }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Tabs: Appointments, Records, Bills -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header p-0">
+        <ul class="nav nav-tabs border-0" style="padding:0 16px;padding-top:4px;" id="patientTabs">
+          <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#tab-appointments" style="font-size:13.5px;font-weight:600;">
+              <i class="bi bi-calendar-check me-1"></i>Appointments
+              <span class="badge bg-primary ms-1" style="font-size:10px;">{{ appointments|length }}</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tab-records" style="font-size:13.5px;font-weight:600;">
+              <i class="bi bi-journal-medical me-1"></i>Medical Records
+              <span class="badge bg-success ms-1" style="font-size:10px;">{{ records|length }}</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tab-billing" style="font-size:13.5px;font-weight:600;">
+              <i class="bi bi-receipt me-1"></i>Billing
+              <span class="badge bg-warning ms-1" style="font-size:10px;">{{ bills|length }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="card-body p-0">
+        <div class="tab-content">
+          <!-- Appointments Tab -->
+          <div class="tab-pane fade show active" id="tab-appointments">
+            {% if appointments %}
+            <table class="table table-hover mb-0">
+              <thead><tr>
+                <th style="padding:10px 16px;">Date / Time</th>
+                <th>Doctor</th>
+                <th>Type</th>
+                <th>Status</th>
+              </tr></thead>
+              <tbody>
+                {% for a in appointments %}
+                <tr>
+                  <td style="padding:10px 16px;">
+                    <div style="font-weight:600;font-size:13px;">{{ a.appointment_date.strftime('%d %b %Y') }}</div>
+                    <div style="font-size:11.5px;color:#94a3b8;">{{ a.appointment_time.strftime('%H:%M') }}</div>
+                  </td>
+                  <td style="font-size:13px;">Dr. {{ a.doctor.full_name }}</td>
+                  <td style="font-size:12.5px;color:#64748b;">{{ a.appointment_type.title() }}</td>
+                  <td><span class="badge badge-status-{{ a.status }}">{{ a.status.replace('_',' ').title() }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state"><i class="bi bi-calendar-x"></i><p>No appointments yet</p></div>
+            {% endif %}
+          </div>
+
+          <!-- Records Tab -->
+          <div class="tab-pane fade" id="tab-records">
+            {% if records %}
+            <table class="table table-hover mb-0">
+              <thead><tr>
+                <th style="padding:10px 16px;">Date</th>
+                <th>Doctor</th>
+                <th>Diagnosis</th>
+                <th>Action</th>
+              </tr></thead>
+              <tbody>
+                {% for r in records %}
+                <tr>
+                  <td style="padding:10px 16px;">
+                    <div style="font-weight:600;font-size:13px;">{{ r.visit_date.strftime('%d %b %Y') }}</div>
+                    <code style="font-size:10.5px;color:#64748b;">{{ r.record_id }}</code>
+                  </td>
+                  <td style="font-size:13px;">Dr. {{ r.doctor.full_name }}</td>
+                  <td style="font-size:12.5px;color:#374151;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    {{ r.diagnosis or '—' }}
+                  </td>
+                  <td>
+                    <a href="{{ url_for('record_detail', record_id=r.id) }}" class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state"><i class="bi bi-journal-x"></i><p>No medical records yet</p></div>
+            {% endif %}
+          </div>
+
+          <!-- Billing Tab -->
+          <div class="tab-pane fade" id="tab-billing">
+            {% if bills %}
+            <table class="table table-hover mb-0">
+              <thead><tr>
+                <th style="padding:10px 16px;">Bill ID</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Status</th>
+              </tr></thead>
+              <tbody>
+                {% for b in bills %}
+                <tr style="cursor:pointer;" onclick="location.href='{{ url_for('bill_detail', bill_id=b.id) }}'">
+                  <td style="padding:10px 16px;"><code style="font-size:11.5px;color:#1a56db;">{{ b.bill_id }}</code></td>
+                  <td style="font-size:13px;">{{ b.bill_date.strftime('%d %b %Y') }}</td>
+                  <td style="font-weight:600;font-size:13px;">₹{{ "{:,.2f}".format(b.total) }}</td>
+                  <td style="font-size:13px;color:#0e9f6e;">₹{{ "{:,.2f}".format(b.amount_paid) }}</td>
+                  <td><span class="badge badge-status-{{ b.status }}">{{ b.status.title() }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state"><i class="bi bi-receipt"></i><p>No bills yet</p></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

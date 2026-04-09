@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Staff Management — MediCore HMS{% endblock %}
+{% block page_title %}Staff Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Staff Management</h1>
+    <p class="text-muted mb-0" style="font-size:13px;">Manage your hospital team and access control</p>
+  </div>
+  <a href="{{ url_for('new_staff') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-person-plus me-1"></i>Add Staff Member
+  </a>
+</div>
+
+<!-- Role Filter Tabs -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('staff') }}" class="btn btn-sm {% if not role_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        All
+      </a>
+      {% for role_key, role_label in ROLES.items() %}
+      <a href="{{ url_for('staff', role=role_key) }}" class="btn btn-sm {% if role_filter == role_key %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        {{ role_label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-2 mb-4">
+  {% set role_icons = {'admin': 'bi-shield-fill', 'doctor': 'bi-person-badge-fill', 'nurse': 'bi-heart-pulse-fill', 'receptionist': 'bi-person-lines-fill', 'facilitator': 'bi-building-fill', 'it_support': 'bi-gear-fill'} %}
+  {% set role_colors = {'admin': 'blue', 'doctor': 'green', 'nurse': 'amber', 'receptionist': 'blue', 'facilitator': 'green', 'it_support': 'amber'} %}
+  {% for role_key, role_label in ROLES.items() %}
+  <div class="col-6 col-md-2">
+    <div class="card text-center" style="padding:14px 8px;">
+      <i class="bi {{ role_icons.get(role_key, 'bi-person') }}" style="font-size:20px;color:#1a56db;margin-bottom:4px;"></i>
+      <div style="font-size:18px;font-weight:800;color:#1e293b;">
+        {{ members|selectattr('role','equalto',role_key)|list|length }}
+      </div>
+      <div style="font-size:11px;color:#64748b;font-weight:600;">{{ role_label }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if members %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th style="padding:12px 16px;">Staff Member</th>
+            <th>Employee ID</th>
+            <th>Role</th>
+            <th>Department</th>
+            <th>Contact</th>
+            <th>Status</th>
+            <th>Last Login</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for member in members %}
+          <tr>
+            <td style="padding:12px 16px;">
+              <div class="d-flex align-items-center gap-2">
+                <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,{% if member.role == 'doctor' %}#1a56db,#60a5fa{% elif member.role == 'nurse' %}#0e9f6e,#34d399{% elif member.role == 'admin' %}#7c3aed,#a78bfa{% else %}#f59e0b,#fcd34d{% endif %});display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0;">
+                  {{ member.first_name[0] }}{{ member.last_name[0] }}
+                </div>
+                <div>
+                  <div style="font-weight:600;font-size:13.5px;">{{ member.full_name }}</div>
+                  <div style="font-size:11.5px;color:#94a3b8;">{{ member.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td><code style="background:#f0f4ff;color:#1a56db;padding:3px 8px;border-radius:5px;font-size:11.5px;">{{ member.employee_id }}</code></td>
+            <td>
+              <span class="badge badge-role-{{ member.role }}">{{ member.display_role }}</span>
+            </td>
+            <td style="font-size:13px;color:#64748b;">
+              {{ member.department or '' }}
+              {% if member.specialization %}
+              <div style="font-size:11px;color:#94a3b8;">{{ member.specialization }}</div>
+              {% endif %}
+            </td>
+            <td style="font-size:13px;">{{ member.phone or '—' }}</td>
+            <td>
+              <span style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:{% if member.is_active %}#0e9f6e{% else %}#b91c1c{% endif %};">
+                <span style="width:7px;height:7px;border-radius:50%;background:{% if member.is_active %}#0e9f6e{% else %}#b91c1c{% endif %};display:inline-block;"></span>
+                {{ 'Active' if member.is_active else 'Inactive' }}
+              </span>
+            </td>
+            <td style="font-size:12px;color:#94a3b8;">
+              {{ member.last_login.strftime('%d %b %Y') if member.last_login else 'Never' }}
+            </td>
+            <td>
+              {% if member.id != current_user.id %}
+              <form method="POST" action="{{ url_for('toggle_staff', user_id=member.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-sm {% if member.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}"
+                        onclick="return confirm('{{ 'Deactivate' if member.is_active else 'Activate' }} {{ member.full_name }}?')">
+                  <i class="bi {% if member.is_active %}bi-person-dash{% else %}bi-person-check{% endif %}"></i>
+                  {{ 'Deactivate' if member.is_active else 'Activate' }}
+                </button>
+              </form>
+              {% else %}
+              <span style="font-size:12px;color:#94a3b8;">You</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-people"></i>
+      <h5 style="font-weight:700;">No staff members found</h5>
+      <p>Add your first team member to get started</p>
+      <a href="{{ url_for('new_staff') }}" class="btn btn-primary btn-sm mt-2">
+        <i class="bi bi-person-plus me-1"></i>Add Staff Member
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

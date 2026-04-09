@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — MediCore HMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h1 style="font-size:22px;font-weight:800;margin:0;">
+      Good {{ 'morning' if now.hour < 12 else ('afternoon' if now.hour < 17 else 'evening') }}, {{ current_user.first_name }}!
+    </h1>
+    <p class="text-muted mb-0" style="font-size:13.5px;">
+      <i class="bi bi-building me-1"></i>{{ current_user.hospital.name }}
+      <span class="ms-3"><i class="bi bi-calendar3 me-1"></i>{{ now.strftime('%A, %B %d, %Y') }}</span>
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('new_patient') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-person-plus me-1"></i>New Patient
+    </a>
+    <a href="{{ url_for('new_appointment') }}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-calendar-plus me-1"></i>New Appointment
+    </a>
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card blue">
+      <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-value">{{ stats.total_patients }}</div>
+      <div class="stat-label">Total Patients</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card green">
+      <div class="stat-icon green"><i class="bi bi-calendar-check-fill"></i></div>
+      <div class="stat-value">{{ stats.today_appointments }}</div>
+      <div class="stat-label">Today's Appointments</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card amber">
+      <div class="stat-icon amber"><i class="bi bi-person-badge-fill"></i></div>
+      <div class="stat-value">{{ stats.total_doctors }}</div>
+      <div class="stat-label">Active Doctors</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card red">
+      <div class="stat-icon red"><i class="bi bi-receipt-cutoff"></i></div>
+      <div class="stat-value">{{ stats.pending_bills }}</div>
+      <div class="stat-label">Pending Bills</div>
+    </div>
+  </div>
+</div>
+
+<!-- Second row stats -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span style="font-size:13px;font-weight:600;color:#64748b;">Monthly Revenue</span>
+          <i class="bi bi-currency-rupee text-success"></i>
+        </div>
+        <div style="font-size:26px;font-weight:800;color:#0e9f6e;">₹{{ "{:,.0f}".format(stats.monthly_revenue) }}</div>
+        <div style="font-size:12px;color:#94a3b8;">This month's collections</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span style="font-size:13px;font-weight:600;color:#64748b;">Total Staff</span>
+          <i class="bi bi-people text-primary"></i>
+        </div>
+        <div style="font-size:26px;font-weight:800;color:#1a56db;">{{ stats.total_staff }}</div>
+        <div style="font-size:12px;color:#94a3b8;">Active team members</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span style="font-size:13px;font-weight:600;color:#64748b;">Hospital ID</span>
+          <i class="bi bi-building text-warning"></i>
+        </div>
+        <div style="font-size:22px;font-weight:800;color:#f59e0b;">{{ current_user.hospital.hospital_id }}</div>
+        <div style="font-size:12px;color:#94a3b8;">{{ current_user.hospital.subscription_plan.title() }} Plan</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts + Upcoming -->
+<div class="row g-3 mb-4">
+  <div class="col-md-7">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span style="font-weight:700;font-size:15px;">Appointments Trend</span>
+        <span style="font-size:12px;color:#94a3b8;">Last 6 months</span>
+      </div>
+      <div class="card-body">
+        <canvas id="appointmentsChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span style="font-weight:700;font-size:15px;">Today's Schedule</span>
+        <a href="{{ url_for('appointments') }}" style="font-size:12px;color:#1a56db;text-decoration:none;">View all</a>
+      </div>
+      <div class="card-body p-0">
+        {% if upcoming_appointments %}
+          {% for appt in upcoming_appointments %}
+          <div class="d-flex align-items-center gap-3 px-3 py-2" style="border-bottom:1px solid #f1f5f9;">
+            <div style="width:52px;text-align:center;flex-shrink:0;">
+              <div style="font-size:13px;font-weight:700;color:#1a56db;">{{ appt.appointment_time.strftime('%H:%M') }}</div>
+              <div style="font-size:10px;color:#94a3b8;">{{ appt.appointment_date.strftime('%d %b') }}</div>
+            </div>
+            <div class="flex-grow-1" style="min-width:0;">
+              <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ appt.patient.full_name }}</div>
+              <div style="font-size:11.5px;color:#64748b;">Dr. {{ appt.doctor.full_name }}</div>
+            </div>
+            <span class="badge badge-status-{{ appt.status }}">{{ appt.status.replace('_',' ').title() }}</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state" style="padding:30px 20px;">
+            <i class="bi bi-calendar-x" style="font-size:36px;color:#cbd5e1;display:block;"></i>
+            <p style="font-size:13px;color:#94a3b8;margin-top:8px;">No upcoming appointments</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Patients + Recent Activity -->
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span style="font-weight:700;font-size:15px;">Recent Patients</span>
+        <a href="{{ url_for('patients') }}" style="font-size:12px;color:#1a56db;text-decoration:none;">View all</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th style="padding:10px 16px;">Patient</th>
+              <th>ID</th>
+              <th>Registered</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in recent_patients %}
+            <tr style="cursor:pointer;" onclick="location.href='{{ url_for('patient_detail', patient_id=p.id) }}'">
+              <td style="padding:10px 16px;">
+                <div class="d-flex align-items-center gap-2">
+                  <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#1a56db,#60a5fa);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:700;flex-shrink:0;">{{ p.first_name[0] }}{{ p.last_name[0] }}</div>
+                  <div>
+                    <div style="font-weight:600;font-size:13px;">{{ p.full_name }}</div>
+                    <div style="font-size:11px;color:#94a3b8;">{{ p.gender or 'N/A' }}, {{ p.age or 'N/A' }}y</div>
+                  </div>
+                </div>
+              </td>
+              <td><code style="font-size:11.5px;color:#1a56db;">{{ p.patient_id }}</code></td>
+              <td style="font-size:12px;color:#64748b;">{{ p.registered_at.strftime('%d %b %Y') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center py-4" style="color:#94a3b8;font-size:13px;">No patients yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span style="font-weight:700;font-size:15px;">Recent Appointments</span>
+        <a href="{{ url_for('appointments') }}" style="font-size:12px;color:#1a56db;text-decoration:none;">View all</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th style="padding:10px 16px;">Patient</th>
+              <th>Doctor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in recent_appointments %}
+            <tr>
+              <td style="padding:10px 16px;">
+                <div style="font-weight:600;font-size:13px;">{{ a.patient.full_name }}</div>
+                <div style="font-size:11px;color:#94a3b8;">{{ a.appointment_date.strftime('%d %b') }} · {{ a.appointment_time.strftime('%H:%M') }}</div>
+              </td>
+              <td style="font-size:12.5px;">Dr. {{ a.doctor.last_name }}</td>
+              <td><span class="badge badge-status-{{ a.status }}">{{ a.status.replace('_',' ').title() }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center py-4" style="color:#94a3b8;font-size:13px;">No appointments yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const monthlyData = {{ monthly_data|safe }};
+const ctx = document.getElementById('appointmentsChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: monthlyData.map(d => d.month),
+    datasets: [{
+      label: 'Appointments',
+      data: monthlyData.map(d => d.count),
+      borderColor: '#1a56db',
+      backgroundColor: 'rgba(26,86,219,0.08)',
+      borderWidth: 2.5,
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#1a56db',
+      pointRadius: 4,
+      pointHoverRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+</script>
+{% endblock %}
